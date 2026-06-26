@@ -1,0 +1,410 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'Macan', 'Helvetica Neue', Helvetica, Arial, 'Inter', var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-fiverr-green: #1dbf73;
+  --color-fiverr-dark: #404145;
+  --color-fiverr-gray: #74767e;
+  --color-fiverr-border: #e4e5e7;
+  --color-brand-blue: #204ecf;
+  --color-brand-blue-darker: #1a3fb8;
+  --color-brand-blue-lighter: #e8f0fe;
+  --color-brand-green: #14a800;
+  --color-brand-green-dark: #108a00;
+  --color-brand-green-darker: #0d7d3a;
+  /* Toptal-style category nav */
+  --color-category-navy: #262d3d;
+  --color-category-hero-bg: #080e1f;
+  --color-category-hero-from: #040a18;
+  --color-category-hero-mid: #050c1c;
+  --color-category-hero-via: #0a1630;
+  --color-category-hero-to: #0f2244;
+  --color-category-hero-border: rgba(255, 255, 255, 0.12);
+  --color-category-border: #e8ebed;
+  --color-category-cta: #00cc83;
+  --color-category-cta-hover: #00b875;
+  --color-category-nav-muted: #6b7c93;
+  /* Toptal-style page grid (category hero + content width) */
+  --spacing-page-grid-sm: 1.5rem;
+  --spacing-page-grid-md: 2rem;
+  --spacing-page-grid-lg: 3rem;
+  --width-page-grid-xl: 76rem;
+}
+
+/* Toptal category hero — matches .gradient-blue-darker.bg-gradient-to-tl on toptal.com */
+.gradient-blue-darker {
+  background-color: var(--color-category-hero-bg);
+  background-image: linear-gradient(
+    to top left,
+    var(--color-category-hero-from) 0%,
+    var(--color-category-hero-mid) 28%,
+    var(--color-category-hero-via) 55%,
+    var(--color-category-hero-to) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.paragraph-xs {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.paragraph-sm {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.paragraph-md {
+  font-size: 1rem;
+  line-height: 1.625rem;
+}
+
+.heading-xs {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .lg\:paragraph-md {
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+}
+
+.leading-2 {
+  line-height: 1.25;
+}
+
+.leading-3 {
+  line-height: 1.5;
+}
+
+.font-regular {
+  font-weight: 400;
+}
+
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Macan', 'Helvetica Neue', Helvetica, Arial, 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Ensure hand cursor on interactive controls across all pages. */
+a[href],
+button,
+[role="button"],
+summary,
+label[for],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+select {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+/* Keep space between select text and right chevron globally. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-left: 0.75rem;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+select::-ms-expand {
+  display: none;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+
+  /* Firefox */
+  &::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari and Opera */
+  }
+}
+
+/*
+  ROOT CAUSE OF CLIPPING:
+  Any ancestor with overflow:hidden clips the absolutely-positioned panel.
+  .talent-card, .talent-card__right, .talent-card__portfolio, .talent-card__hover-zone
+  must use overflow: visible.
+*/
+/* TalentCard — fixed height + no-blink portfolio preview */
+.talent-card {
+  /* Shared sizing: grey panel height follows the left column (avatar + CTA) */
+  --tc-avatar-h: 168px;
+  --tc-cta-h: 40px;
+  --tc-left-gap: 12px;
+  --tc-thumb-h: 58px;
+  --tc-strip-h: 62px;
+  --tc-zone-gap: 8px;
+  --tc-panel-pad-v: 16px;
+  --tc-preview-img-h: 96px;
+  --tc-left-col-h: calc(var(--tc-avatar-h) + var(--tc-left-gap) + var(--tc-cta-h));
+  /* White card fixed height — all cards identical */
+  --tc-card-h: 360px;
+  --tc-right-h: calc(var(--tc-card-h) - 48px);
+
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  height: var(--tc-card-h);
+  min-height: var(--tc-card-h);
+  max-height: var(--tc-card-h);
+  max-width: 880px;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+
+/* Toptal-style avatar: square + bottom-left dog-ear cut (image 1) */
+.talent-card__avatar-wrap {
+  width: 168px;
+  height: 168px;
+}
+
+.talent-card__avatar-clip {
+  width: 168px;
+  height: 168px;
+}
+
+.talent-card__left {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.talent-card__right {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--tc-right-h);
+  max-height: var(--tc-right-h);
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.talent-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.talent-card__show-more {
+  color: #204ecf;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.talent-card__show-more:hover {
+  text-decoration: underline;
+}
+
+.talent-card__portfolio {
+  position: static;
+  flex-shrink: 0;
+  height: var(--tc-strip-h);
+  margin-top: auto;
+  overflow: visible;
+}
+
+/* On hover: zone spans full right column; grey panel fills it (matches white card) */
+.talent-card__hover-zone {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--tc-strip-h);
+  overflow: visible;
+  z-index: 15;
+}
+
+.talent-card__hover-zone--open,
+.talent-card__hover-zone:hover {
+  height: 100%;
+}
+
+.talent-card__preview-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tc-thumb-h) + var(--tc-zone-gap));
+  height: auto;
+  min-height: var(--tc-left-col-h);
+  background: #f0f2f5;
+  border-radius: 0;
+  padding: var(--tc-panel-pad-v) 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.talent-card__hover-zone:hover .talent-card__preview-panel,
+.talent-card__hover-zone--open .talent-card__preview-panel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.talent-card__preview-images {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  max-height: var(--tc-preview-img-h);
+  align-items: center;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.talent-card__preview-img-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 min(180px, 30%);
+  height: var(--tc-preview-img-h);
+  max-height: var(--tc-preview-img-h);
+  border-radius: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.talent-card__preview-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.talent-card__preview-arrow {
+  position: absolute;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: #f0f2f5;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  transition: left 0.15s ease;
+}
+
+.talent-card__thumbs {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  height: var(--tc-thumb-h);
+}
+
+.talent-card__thumb {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: var(--tc-thumb-h);
+  border-radius: 0;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+  text-decoration: none;
+}
+
+.talent-card__hover-zone:hover .talent-card__thumb {
+  border-color: #2563eb;
+}
+
+.talent-card__thumb--active {
+  border-color: #2563eb !important;
+}
+
+.talent-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.talent-card__thumb-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.talent-card__hover-zone:hover .talent-card__thumb-overlay {
+  opacity: 1;
+}
+
+.talent-card__thumb-overlay span {
+  font-size: 10px;
+  color: #fff;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 4px;
+}
+
+/*
+  Bottom-left triangular notch (see wireframe):
+  diagonal from (x, 100%) to (0, y) — y is % from top on the left edge.
+*/
+.caliber-avatar-clip {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 100%,
+    var(--caliber-avatar-clip-path-x, 26%) 100%,
+    0% var(--caliber-avatar-clip-path-y, 74%)
+  );
+}

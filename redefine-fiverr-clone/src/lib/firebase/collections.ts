@@ -1,0 +1,21 @@
+export const FIRESTORE_COLLECTIONS = {
+  talents: "talents",
+  portfolios: "portfolios",
+  categories: "categories",
+  subCategories: "sub_categories",
+  users: "users",
+  rolePermissionOverrides: "role_permission_overrides",
+  onboardingProfiles: "onboarding_profiles",
+  statusHistory: "status_history",
+  activityLogs: "activity_logs",
+  listings: "listings",
+  listingReviews: "listing_reviews",
+  listingTags: "listing_tags",
+  categorySummaries: "category_summaries",
+  recentLaunches: "recent_launches",
+  forumDiscussions: "forum_discussions",
+  comments: "comments",
+  launchTeams: "launch_teams",
+  promotedListings: "promoted_listings",
+} as const;
+export type { OnboardingProfileStatus, UserRole } from "@/types/firebase";
