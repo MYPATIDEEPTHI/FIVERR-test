@@ -22,17 +22,6 @@ export async function GET(request: NextRequest) {
     const verifiedOnly = searchParams.get("verifiedOnly");
     const featuredOnly = searchParams.get("featuredOnly");
 
-    console.log("[api/dashboard/listings GET] received filters →", {
-      categoryId,
-      subcategoryId,
-      sortBy,
-      platform,
-      tags,
-      minRating,
-      verifiedOnly,
-      featuredOnly,
-    });
-
     if (categoryId) filters.categoryId = categoryId;
     if (subcategoryId) filters.subcategoryId = subcategoryId;
     if (sortBy) filters.sortBy = sortBy;

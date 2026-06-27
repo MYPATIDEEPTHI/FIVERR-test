@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/providers/AuthProvider"; // used for authLoading only
+import { useAuth } from "@/components/providers/AuthProvider";
 import CategoryDetailPage from "./CategoryDetailPage";
 import type {
   BreadcrumbItem,
@@ -49,8 +49,6 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
   const displayTitle = subLabel ? `${label} — ${subLabel}` : label;
 
   useEffect(() => {
-    // Wait for auth context to initialize before fetching, but do NOT gate on
-    // `authenticated` — this is a public page and the listings GET endpoint is open.
     if (authLoading) return;
 
     let cancelled = false;
@@ -67,8 +65,6 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
         const params = new URLSearchParams();
         if (categorySlug) params.set("categoryId", categorySlug);
         if (subCategorySlug) params.set("subcategoryId", subCategorySlug);
-
-        console.log("[DynamicCategoryListings] fetching listings with params:", params.toString());
 
         const [
           listingsData,
@@ -89,8 +85,6 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
         if (cancelled) return;
 
         const fetchedListings = (listingsData as { listings: Listing[] }).listings ?? [];
-        console.log("[DynamicCategoryListings] listings received:", fetchedListings.length, fetchedListings.map((l) => ({ name: l.name, categoryId: l.categoryId, subcategoryId: l.subcategoryId, subcategorySlug: l.subcategorySlug })));
-
         setListings(fetchedListings);
         setRecentLaunches((launchesData as { recentLaunches: RecentLaunch[] }).recentLaunches ?? []);
         setForumDiscussions((discussionsData as { forumDiscussions: ForumDiscussion[] }).forumDiscussions ?? []);
@@ -149,7 +143,7 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1400px] px-3 pb-8 flex items-center justify-center py-8">
+      <div className="mx-auto max-w-350 px-3 pb-8 flex items-center justify-center py-8">
         <div className="flex flex-col items-center gap-4">
           <svg className="animate-spin h-8 w-8 text-[#ff6154]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
