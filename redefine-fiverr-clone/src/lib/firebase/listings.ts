@@ -79,8 +79,23 @@ export async function fetchListingsFromFirestore(filters?: Partial<ListingFilter
 
     if (filters?.subcategoryId) {
       const before = results.length;
-      results = results.filter((l) => l.subcategoryId === filters.subcategoryId);
-      console.log("[fetchListingsFromFirestore] after subcategory filter:", results.length, "was:", before, "filter:", filters.subcategoryId);
+      const target = filters.subcategoryId;
+      const uniqueSubIds = [...new Set(results.map((l) => l.subcategoryId))];
+      console.log(
+        "[fetchListingsFromFirestore] subcategoryId filter:", target,
+        "| unique subcategoryId values in DB:", uniqueSubIds,
+        "| do any match exactly?", uniqueSubIds.includes(target)
+      );
+      // Match exactly, OR if the stored slug is prefixed (e.g. "ops-vendors-hoarding-printing")
+      // and the filter is the bare slug ("hoarding-printing"), accept the suffix match.
+      results = results.filter(
+        (l) =>
+          l.subcategoryId === target ||
+          l.subcategorySlug === target ||
+          l.subcategoryId?.endsWith(`-${target}`) ||
+          l.subcategorySlug?.endsWith(`-${target}`)
+      );
+      console.log("[fetchListingsFromFirestore] after subcategory filter:", results.length, "was:", before, "filter:", target);
     }
 
     results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());

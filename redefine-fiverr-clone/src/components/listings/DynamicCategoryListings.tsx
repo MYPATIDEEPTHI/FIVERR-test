@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { useAuth } from "@/components/providers/AuthProvider"; // used for authLoading only
 import CategoryDetailPage from "./CategoryDetailPage";
 import type {
   BreadcrumbItem,
@@ -42,29 +42,21 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
   const [promotedListing, setPromotedListing] = useState<PromotedListing | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const { loading: authLoading, authenticated } = useAuth();
+  const { loading: authLoading } = useAuth();
 
   const label = categoryLabel || formatSlugAsLabel(categorySlug);
   const subLabel = subCategorySlug ? formatSlugAsLabel(subCategorySlug) : "";
   const displayTitle = subLabel ? `${label} — ${subLabel}` : label;
 
   useEffect(() => {
+    // Wait for auth context to initialize before fetching, but do NOT gate on
+    // `authenticated` — this is a public page and the listings GET endpoint is open.
     if (authLoading) return;
-
-    if (!authenticated) {
-      setLoading(false);
-      return;
-    }
 
     let cancelled = false;
 
-    const fetchDashboard = async (url: string) => {
-      const response = await fetch(url, {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-      });
-      if (response.status === 401) throw new Error(`Unauthorized: ${url}`);
+    const fetchPublic = async (url: string) => {
+      const response = await fetch(url, { method: "GET", cache: "no-store" });
       if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`);
       return response.json();
     };
@@ -76,6 +68,8 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
         if (categorySlug) params.set("categoryId", categorySlug);
         if (subCategorySlug) params.set("subcategoryId", subCategorySlug);
 
+        console.log("[DynamicCategoryListings] fetching listings with params:", params.toString());
+
         const [
           listingsData,
           launchesData,
@@ -84,17 +78,20 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
           summaryData,
           promotedData,
         ] = await Promise.all([
-          fetchDashboard(`/api/dashboard/listings?${params.toString()}`),
-          fetchDashboard(`/api/dashboard/recent-launches?categoryId=${encodeURIComponent(categorySlug)}`),
-          fetchDashboard(`/api/dashboard/forum-discussions?categoryId=${encodeURIComponent(categorySlug)}`),
-          fetchDashboard(`/api/dashboard/sub-categories?categorySlug=${encodeURIComponent(categorySlug)}`),
-          fetchDashboard(`/api/dashboard/category-summaries?categoryId=${encodeURIComponent(categorySlug)}`),
-          fetchDashboard(`/api/dashboard/promoted-listings?placement=top-category&categoryId=${encodeURIComponent(categorySlug)}`),
+          fetchPublic(`/api/dashboard/listings?${params.toString()}`),
+          fetchPublic(`/api/dashboard/recent-launches?categoryId=${encodeURIComponent(categorySlug)}`),
+          fetchPublic(`/api/dashboard/forum-discussions?categoryId=${encodeURIComponent(categorySlug)}`),
+          fetchPublic(`/api/dashboard/sub-categories?categorySlug=${encodeURIComponent(categorySlug)}`),
+          fetchPublic(`/api/dashboard/category-summaries?categoryId=${encodeURIComponent(categorySlug)}`),
+          fetchPublic(`/api/dashboard/promoted-listings?placement=top-category&categoryId=${encodeURIComponent(categorySlug)}`),
         ]);
 
         if (cancelled) return;
 
-        setListings((listingsData as { listings: Listing[] }).listings ?? []);
+        const fetchedListings = (listingsData as { listings: Listing[] }).listings ?? [];
+        console.log("[DynamicCategoryListings] listings received:", fetchedListings.length, fetchedListings.map((l) => ({ name: l.name, categoryId: l.categoryId, subcategoryId: l.subcategoryId, subcategorySlug: l.subcategorySlug })));
+
+        setListings(fetchedListings);
         setRecentLaunches((launchesData as { recentLaunches: RecentLaunch[] }).recentLaunches ?? []);
         setForumDiscussions((discussionsData as { forumDiscussions: ForumDiscussion[] }).forumDiscussions ?? []);
         setSubCategories(
@@ -108,7 +105,7 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
         setCategorySummary((summaryData as { summary?: CategorySummary | null }).summary ?? null);
         setPromotedListing((promotedData as { promotedListings?: PromotedListing[] }).promotedListings?.[0] ?? null);
       } catch (error) {
-        console.error("Failed to load category dashboard:", error);
+        console.error("[DynamicCategoryListings] fetch failed:", error);
         if (!cancelled) {
           setListings([]);
           setRecentLaunches([]);
@@ -127,7 +124,7 @@ const DynamicCategoryListings: React.FC<DynamicCategoryListingsProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [categorySlug, subCategorySlug, authLoading, authenticated]);
+  }, [categorySlug, subCategorySlug, authLoading]);
 
   const breadcrumbs: BreadcrumbItem[] = [
     { label: "Home", href: "/" },

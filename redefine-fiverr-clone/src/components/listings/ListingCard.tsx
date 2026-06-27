@@ -21,6 +21,7 @@ interface ListingCardProps {
 
 const ListingCard: React.FC<ListingCardProps> = ({ listing }) => {
   const [logoError, setLogoError] = useState(false);
+  const [badgeErrors, setBadgeErrors] = useState<Record<number, boolean>>({});
   return (
     <Link href={`/listings/${listing.slug}`} className="block no-underline">
       <div className="grid grid-cols-[48px_1fr_auto] gap-x-[14px] py-[14px] px-2 rounded-xl items-start transition-colors hover:bg-[#f9fafb]">
@@ -86,15 +87,18 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing }) => {
         )}
       </div>
       <div className="flex gap-[6px] items-center shrink-0">
-        {listing.badges?.map((b, i) => (
-          <img
-            key={i}
-            className="w-7 h-[30px] object-contain"
-            src={b.imageUrl || `/badges/${b.type}.svg`}
-            alt={b.label}
-            loading="lazy"
-          />
-        ))}
+        {listing.badges?.map((b, i) =>
+          badgeErrors[i] ? null : (
+            <img
+              key={i}
+              className="w-7 h-7.5 object-contain"
+              src={b.imageUrl || `/badges/${b.type}.svg`}
+              alt={b.label}
+              loading="lazy"
+              onError={() => setBadgeErrors((prev) => ({ ...prev, [i]: true }))}
+            />
+          )
+        )}
       </div>
       </div>
     </Link>
